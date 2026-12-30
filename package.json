@@ -1,0 +1,12 @@
+{
+  "name": "shaurma-beat",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Шаурма Бит — браузерная 2D-игра на реакцию и чувство ритма в духе Friday Night Funkin.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "build": "node scripts/build.mjs"
+  }
+}
