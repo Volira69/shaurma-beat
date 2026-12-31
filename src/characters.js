@@ -489,6 +489,10 @@ const HATS = {
     <rect x="86" y="132" width="148" height="36" rx="17" fill="#22e6c9" stroke="#0c5d6e" stroke-width="5"/>
     <rect x="102" y="142" width="44" height="9" rx="4" fill="#fff" opacity=".65"/>`,
   crest: ({ accent }) => `<path d="M136 88 Q128 40 158 26 Q150 50 160 60 Q176 32 198 28 Q184 54 186 84 Z" fill="${accent}"/>`,
+  conductor: ({ accent }) => `<path d="M96 132 Q100 78 160 76 Q220 78 224 132 Z" fill="${accent}" stroke="rgba(0,0,0,.25)" stroke-width="4"/>
+    <path d="M96 124 Q160 142 224 124 L224 142 Q160 160 96 142 Z" fill="#1b1630"/>
+    <path d="M218 128 Q262 132 270 150 Q234 154 214 144 Z" fill="#1b1630"/>
+    <circle cx="160" cy="86" r="8" fill="#ffd447" stroke="#b97900" stroke-width="3"/>`,
 };
 
 const PROPS = {
@@ -507,6 +511,8 @@ const PROPS = {
   whistle: () => `<g transform="translate(264 280) rotate(8)"><rect x="-10" y="-8" width="38" height="20" rx="10" fill="#ffd447" stroke="#b97900" stroke-width="4"/><circle cx="0" cy="2" r="11" fill="#f4f7ff" stroke="#b97900" stroke-width="4"/><path d="M26 -14 L44 -24" stroke="#b97900" stroke-width="5"/></g>`,
   flask: () => `<g transform="translate(262 278) rotate(8)"><path d="M-8 -34 L-8 -10 L-28 34 Q-30 48 -14 50 L14 50 Q30 48 28 34 L8 -10 L8 -34 Z" fill="rgba(180,255,130,.6)" stroke="#bfe9ff" stroke-width="4"/><rect x="-11" y="-44" width="22" height="12" rx="4" fill="#dfe7f2" stroke="#7a879c" stroke-width="3"/><circle cx="-4" cy="26" r="5" fill="#c8ff6b"/><circle cx="8" cy="12" r="3.5" fill="#c8ff6b"/></g>`,
   gold: () => `<g transform="translate(258 278) rotate(14)"><rect x="-24" y="-52" width="48" height="98" rx="20" fill="#ffe6a0" stroke="#d9a400" stroke-width="5"/><path d="M-14 -30 Q0 -20 14 -30 M-14 -10 Q0 0 14 -10 M-14 10 Q0 20 14 10" fill="none" stroke="#f0c050" stroke-width="4"/><path d="M-22 -50 Q-28 -70 -10 -66 Q-6 -82 8 -70 Q18 -80 24 -64 L22 -46 Z" fill="#9be36a" stroke="#4c9835" stroke-width="3"/><circle cx="6" cy="-62" r="7" fill="#ff5454"/><path d="M22 46 L34 66 M-22 46 L-34 66" stroke="#ffd447" stroke-width="6" stroke-linecap="round"/></g>`,
+  baton: () => `<g transform="translate(262 280) rotate(-24)"><rect x="-4" y="-86" width="8" height="104" rx="4" fill="#f2f6ff" stroke="#9aa7b8" stroke-width="3"/><circle cx="0" cy="-88" r="7" fill="#ffd447" stroke="#b97900" stroke-width="2.5"/><rect x="-6" y="12" width="12" height="16" rx="4" fill="#1b1630"/></g>`,
+  cheese: () => `<g transform="translate(258 286) rotate(-8)"><path d="M-34 -6 L6 -40 L42 -10 L38 24 L-30 30 Z" fill="#ffe066" stroke="#c99400" stroke-width="4" stroke-linejoin="round"/><path d="M-34 -6 L6 -40 L42 -10 Z" fill="#fff0a8" stroke="#c99400" stroke-width="3"/><ellipse cx="2" cy="2" rx="8" ry="6" fill="#e0a800" opacity=".55"/><ellipse cx="24" cy="6" rx="5" ry="4" fill="#e0a800" opacity=".55"/><ellipse cx="-14" cy="12" rx="5" ry="4" fill="#e0a800" opacity=".55"/></g>`,
 };
 
 function svgGuest(c) {
@@ -595,6 +601,16 @@ const GUESTS = {
   mayor: { skin: '#eab48a', skinDark: '#c89064', hair: '#c9d1da', top: '#8a1c3a', topDark: '#560f22', accent: '#ffd447', iris: '#3c6e92', hat: 'crown', prop: 'gold',
     torso: `<path d="M100 250 Q68 340 90 400 L116 392 Q100 330 122 262 Z" fill="#ffd447" opacity=".9"/><path d="M160 238 L160 384" ${stroke('#560f22', 5)}/><circle cx="160" cy="268" r="12" fill="#ffd447" stroke="#b37a00" stroke-width="3"/>`,
     extra: `<path d="M104 176 Q108 236 160 252 Q212 236 216 176 Q196 214 160 216 Q124 214 104 176 Z" fill="#c9d1da"/>` },
+  baton: { skin: '#eab48a', skinDark: '#c58c5e', hair: '#3a2a22', top: '#1f4e79', topDark: '#12304c', accent: '#ffb347', iris: '#3c6e92', hat: 'conductor', prop: 'baton',
+    torso: `<path d="M112 268 Q160 288 208 268 L212 290 Q160 312 108 290 Z" fill="#ffd447" opacity=".9"/><circle cx="160" cy="322" r="9" fill="#ffd447" stroke="#b97900" stroke-width="3"/><path d="M136 300 L136 372 M184 300 L184 372" ${stroke('#ffd447', 4)} opacity=".7"/>`,
+    extra: `<path d="M128 190 Q146 176 160 188 Q174 176 192 190 Q176 204 160 196 Q144 204 128 190 Z" fill="#3a2a22"/>` },
+  klasha: { skin: '#f3c39d', skinDark: '#d09a72', hair: '#a85a3a', top: '#8a2a7a', topDark: '#56174d', accent: '#ff7eb6', iris: '#4d6a8a', hat: 'scarf', prop: 'mic',
+    headBack: `<path d="M94 156 Q84 76 160 66 Q238 76 226 156 Q250 236 220 300 Q216 210 206 150 Q190 110 160 106 Q130 110 114 150 Q104 210 100 300 Q70 236 94 156 Z" fill="#a85a3a"/>`,
+    torso: `<path d="M116 340 Q74 392 96 424 L224 424 Q246 392 204 340 Z" fill="#c24a9a" opacity=".9"/><path d="M108 246 Q160 272 212 246 L216 270 Q160 296 104 270 Z" fill="#7dff6b" opacity=".8"/>`,
+    extra: `<path d="M104 176 Q108 236 160 252 Q212 236 216 176 Q196 214 160 216 Q124 214 104 176 Z" fill="#ffd6e8" opacity=".5"/><circle cx="102" cy="178" r="8" fill="none" stroke="#ffd447" stroke-width="4"/><circle cx="218" cy="178" r="8" fill="none" stroke="#ffd447" stroke-width="4"/>` },
+  cheddar: { skin: '#f2c98a', skinDark: '#cc9c58', hair: '#7a4a1a', top: '#7a4a1a', topDark: '#4d2c0c', accent: '#ffe066', iris: '#5a3416', hat: 'tophat', prop: 'cheese',
+    torso: `<path d="M112 268 Q160 288 208 268 L212 292 Q160 316 108 292 Z" fill="#ffe066" opacity=".9"/><circle cx="160" cy="320" r="10" fill="#ffe066" stroke="#b97900" stroke-width="3"/><path d="M160 238 L160 290" ${stroke('#4d2c0c', 4)}/>`,
+    extra: `<path d="M104 176 Q108 236 160 252 Q212 236 216 176 Q196 214 160 216 Q124 214 104 176 Z" fill="#7a4a1a"/><path d="M132 190 Q146 178 160 188 Q174 178 188 190 Q174 204 160 196 Q146 204 132 190 Z" fill="#ffe066"/>` },
 };
 
 /* ============================== ДИСПЕТЧЕР ============================== */

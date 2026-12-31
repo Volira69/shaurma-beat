@@ -11,7 +11,7 @@ const stage = document.getElementById('stage');
 const STORAGE_KEY = 'shaurma-beat-progress-v1';
 const START_HP = 70;
 const MAIN_SONG_COUNT = SONGS.filter((s) => !s.bonus).length;
-const FINAL_INDEX = MAIN_SONG_COUNT - 1;
+const FINAL_INDEX = Math.max(0, SONGS.findIndex((s) => s.id === 'mayor'));
 const MOD_LABELS = { mirror: 'Зеркало', fast: 'Ускорение +10%', noHints: 'Без подсказок' };
 const SKINS = [
   { id: 'classic', name: 'Классика', price: 0, desc: 'Фирменная бирюзовая толстовка с шаурмой.' },
@@ -27,7 +27,7 @@ const ACHIEVEMENTS = [
   { id: 'rankS', title: 'Высший класс', desc: 'Получи ранг S.' },
   { id: 'score50k', title: 'Пятьдесят тысяч', desc: 'Набери 50 000 очков за одну песню.' },
   { id: 'half', title: 'Половина фестиваля', desc: 'Победи в 10 песнях.' },
-  { id: 'all', title: 'Все соперники повержены', desc: 'Победи во всех 20 песнях фестиваля.' },
+  { id: 'all', title: 'Все соперники повержены', desc: 'Победи во всех песнях фестиваля.' },
   { id: 'mix5', title: 'Микс-марафонец', desc: 'Пройди 5 песен подряд в бесконечном миксе.' },
   { id: 'bonus', title: 'На бис!', desc: 'Пройди бонус-песню.' },
 ];
@@ -73,6 +73,8 @@ function loadProgress() {
     let unlocked = Number(p.unlocked) || 1;
     // Старое сохранение: после победы над Барсиком-Императором продолжение уже открыто.
     if (p.wins && p.wins.barsik_boss) unlocked = Math.max(unlocked, 6);
+    // Старое сохранение: после победы над мэром открыты новые песни после финала.
+    if (p.wins && p.wins.mayor) unlocked = Math.max(unlocked, 21);
     const best = p.best && typeof p.best === 'object' ? p.best : {};
     const wins = p.wins && typeof p.wins === 'object' ? p.wins : {};
     const skins = Array.isArray(p.skins) ? p.skins.filter((id) => SKINS.some((s) => s.id === id)) : [];
@@ -531,6 +533,9 @@ const READY_LINES = {
   zina: 'Ты готов, Тимур? Зина разминает пальцы и меха. Соседи уже прячут тапки. Пора в бой!',
   xenon: 'Ты готов, Тимур? Ксенон включает третий глаз и настраивает антенны. Галактика смотрит!',
   barsik_boss: 'Ты готов, Тимур? Император ждёт. На кону последняя царская шаурма. Это финал!',
+  tram: 'Ты готов, Тимур? Капитан Батон поднимает палочку. Трамвай отправляется точно по ритму!',
+  passage: 'Ты готов, Тимур? Тётя Клаша уже у микрофона, а гирлянды мигают в такт. Пора петь!',
+  cheese: 'Ты готов, Тимур? Барон Чеддер хлопает в ладоши. Сырный рейв начинается!',
 };
 
 function renderDialogue() {
@@ -1499,6 +1504,7 @@ function renderResult() {
   const win = r.win;
   const isFinal = !!r.isFinal;
   const isBonus = !!r.isBonus;
+  const isLastMain = win && !isBonus && r.songIndex >= MAIN_SONG_COUNT - 1;
   const isMix = !!r.mixEnd;
   const isTrain = !!r.training;
   const title = isMix ? (r.mixStopped ? 'МИКС ОСТАНОВЛЕН' : 'МИКС ЗАКОНЧЕН') : isTrain ? 'ТРЕНИРОВКА ЗАВЕРШЕНА' : win ? (isFinal ? 'ФИНАЛ ВЗЯТ!' : isBonus ? 'БОНУС ВЗЯТ!' : 'ПОБЕДА!') : 'СОПЕРНИК ПОБЕДИЛ';
@@ -1538,7 +1544,7 @@ function renderResult() {
       </div>`
       : win
         ? `<div class="result-actions">
-        ${(isFinal || isBonus) ? `<button class="btn btn-primary" data-action="go-menu">В меню</button>` : `<button class="btn btn-primary" data-action="next-song">Следующая песня →</button>`}
+        ${(isFinal || isBonus || isLastMain) ? `<button class="btn btn-primary" data-action="go-menu">В меню</button>` : `<button class="btn btn-primary" data-action="next-song">Следующая песня →</button>`}
         <button class="btn btn-ghost" data-action="retry">Повторить</button>
         <button class="btn btn-ghost" data-action="quit-select">К песням</button>
       </div>`
@@ -1579,7 +1585,7 @@ function renderResult() {
       <div class="result-note ${win ? 'good' : ''}">${r.newBest && win ? '<span class="best-chip">НОВЫЙ РЕКОРД</span> ' : ''}${note} <span class="result-notes-count">Нот сыграно: ${r.judgedCount} из ${r.totalNotes}.</span></div>
       ${actions}
     </div>
-    <div class="result-hint"><kbd>Enter</kbd> — ${isMix || isTrain ? 'ещё раз' : win ? ((isFinal || isBonus) ? 'в меню' : 'следующая песня') : 'ещё раз'} <span class="dot">•</span> <kbd>R</kbd> — повторить <span class="dot">•</span> <kbd>Esc</kbd> — к песням</div>
+    <div class="result-hint"><kbd>Enter</kbd> — ${isMix || isTrain ? 'ещё раз' : win ? ((isFinal || isBonus || isLastMain) ? 'в меню' : 'следующая песня') : 'ещё раз'} <span class="dot">•</span> <kbd>R</kbd> — повторить <span class="dot">•</span> <kbd>Esc</kbd> — к песням</div>
   </section>`);
 }
 
@@ -1602,7 +1608,7 @@ function triggerResultPrimary() {
   if (r.mixEnd) { startMix(0); return; }
   if (r.training) { startGame(r.songIndex, r.difficulty, 0, { ...(r.opts || app.runOpts), startBar: r.sectionBar || 0 }); return; }
   if (!r.win) { startGame(r.songIndex, r.difficulty, 0, { ...(r.opts || app.runOpts) }); return; }
-  if (r.isFinal || r.isBonus) { goMenu(); return; }
+  if (r.isFinal || r.isBonus || r.songIndex >= MAIN_SONG_COUNT - 1) { goMenu(); return; }
   nextAfterWin(r.songIndex, r.difficulty);
 }
 
