@@ -1,0 +1,27 @@
+name: sync-from-site
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-from-site.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch updated files from production site
+        run: |
+          set -euo pipefail
+          base="https://shaurma-beat-1rfpsk.freebuff.site"
+          for f in styles.css src/songs.js src/story.js src/characters.js src/main.js src/audio.js; do
+            curl -fsSL "$base/$f" -o "$f"
+          done
+      - name: Commit changes
+        run: |
+          if git diff --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "Volira69"
+          git config user.email "139204729+Volira69@users.noreply.github.com"
+          git add styles.css src/songs.js src/story.js src/characters.js src/main.js src/audio.js
+          git commit -m "Добавлены песни после биса и экран результатов"
+          git push
