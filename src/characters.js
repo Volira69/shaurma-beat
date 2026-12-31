@@ -493,6 +493,10 @@ const HATS = {
     <path d="M96 124 Q160 142 224 124 L224 142 Q160 160 96 142 Z" fill="#1b1630"/>
     <path d="M218 128 Q262 132 270 150 Q234 154 214 144 Z" fill="#1b1630"/>
     <circle cx="160" cy="86" r="8" fill="#ffd447" stroke="#b97900" stroke-width="3"/>`,
+  banya: ({ accent }) => `<path d="M96 132 Q96 72 160 68 Q224 72 224 132 Z" fill="#f4f7ff" stroke="#b9c4d6" stroke-width="4"/>
+    <rect x="94" y="116" width="132" height="22" rx="10" fill="#e6edf7" stroke="#b9c4d6" stroke-width="3"/>`,
+  strawhat: ({ accent }) => `<path d="M66 120 L160 40 L254 120 Q160 146 66 120 Z" fill="#e8c45f" stroke="#a87912" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M118 96 Q160 108 202 96" fill="none" stroke="#c99400" stroke-width="4"/>`,
 };
 
 const PROPS = {
@@ -513,6 +517,9 @@ const PROPS = {
   gold: () => `<g transform="translate(258 278) rotate(14)"><rect x="-24" y="-52" width="48" height="98" rx="20" fill="#ffe6a0" stroke="#d9a400" stroke-width="5"/><path d="M-14 -30 Q0 -20 14 -30 M-14 -10 Q0 0 14 -10 M-14 10 Q0 20 14 10" fill="none" stroke="#f0c050" stroke-width="4"/><path d="M-22 -50 Q-28 -70 -10 -66 Q-6 -82 8 -70 Q18 -80 24 -64 L22 -46 Z" fill="#9be36a" stroke="#4c9835" stroke-width="3"/><circle cx="6" cy="-62" r="7" fill="#ff5454"/><path d="M22 46 L34 66 M-22 46 L-34 66" stroke="#ffd447" stroke-width="6" stroke-linecap="round"/></g>`,
   baton: () => `<g transform="translate(262 280) rotate(-24)"><rect x="-4" y="-86" width="8" height="104" rx="4" fill="#f2f6ff" stroke="#9aa7b8" stroke-width="3"/><circle cx="0" cy="-88" r="7" fill="#ffd447" stroke="#b97900" stroke-width="2.5"/><rect x="-6" y="12" width="12" height="16" rx="4" fill="#1b1630"/></g>`,
   cheese: () => `<g transform="translate(258 286) rotate(-8)"><path d="M-34 -6 L6 -40 L42 -10 L38 24 L-30 30 Z" fill="#ffe066" stroke="#c99400" stroke-width="4" stroke-linejoin="round"/><path d="M-34 -6 L6 -40 L42 -10 Z" fill="#fff0a8" stroke="#c99400" stroke-width="3"/><ellipse cx="2" cy="2" rx="8" ry="6" fill="#e0a800" opacity=".55"/><ellipse cx="24" cy="6" rx="5" ry="4" fill="#e0a800" opacity=".55"/><ellipse cx="-14" cy="12" rx="5" ry="4" fill="#e0a800" opacity=".55"/></g>`,
+  lantern: () => `<g transform="translate(260 270) rotate(8)"><path d="M0 -70 L0 -38" stroke="#b97900" stroke-width="5"/><path d="M-30 -38 L30 -38 L24 6 L-24 6 Z" fill="#ffe9a0" stroke="#b97900" stroke-width="5" stroke-linejoin="round"/><path d="M-16 -30 L-12 -2 M0 -30 L0 -2 M16 -30 L12 -2" stroke="#ffb347" stroke-width="4" opacity=".8"/><circle cx="0" cy="-24" r="46" fill="#ffcf4f" opacity=".16"/></g>`,
+  venik: () => `<g transform="translate(262 286) rotate(18)"><rect x="-4" y="-24" width="8" height="42" rx="4" fill="#a87912"/><path d="M-22 14 Q0 2 22 14 L30 62 Q0 74 -30 62 Z" fill="#8fce5a" stroke="#4f8a2e" stroke-width="4"/><path d="M-10 20 L-14 56 M0 18 L0 60 M10 20 L14 56" stroke="#4f8a2e" stroke-width="3"/></g>`,
+  paperLantern: () => `<g transform="translate(262 276)"><path d="M0 -78 L0 -46" stroke="#b97900" stroke-width="4"/><ellipse cx="0" cy="-10" rx="32" ry="38" fill="#ff8a5a" stroke="#b97900" stroke-width="4"/><ellipse cx="0" cy="-10" rx="18" ry="38" fill="none" stroke="#ffd28a" stroke-width="3" opacity=".8"/><rect x="-12" y="-50" width="24" height="9" rx="4" fill="#b97900"/><rect x="-12" y="24" width="24" height="9" rx="4" fill="#b97900"/><circle cx="0" cy="-10" r="58" fill="#ffb347" opacity=".16"/><path d="M0 33 L0 50 M-6 40 L6 40" stroke="#ffd447" stroke-width="3" stroke-linecap="round"/></g>`,
 };
 
 function svgGuest(c) {
@@ -611,6 +618,15 @@ const GUESTS = {
   cheddar: { skin: '#f2c98a', skinDark: '#cc9c58', hair: '#7a4a1a', top: '#7a4a1a', topDark: '#4d2c0c', accent: '#ffe066', iris: '#5a3416', hat: 'tophat', prop: 'cheese',
     torso: `<path d="M112 268 Q160 288 208 268 L212 292 Q160 316 108 292 Z" fill="#ffe066" opacity=".9"/><circle cx="160" cy="320" r="10" fill="#ffe066" stroke="#b97900" stroke-width="3"/><path d="M160 238 L160 290" ${stroke('#4d2c0c', 4)}/>`,
     extra: `<path d="M104 176 Q108 236 160 252 Q212 236 216 176 Q196 214 160 216 Q124 214 104 176 Z" fill="#7a4a1a"/><path d="M132 190 Q146 178 160 188 Q174 178 188 190 Q174 204 160 196 Q146 204 132 190 Z" fill="#ffe066"/>` },
+  mayak: { skin: '#e8b88f', skinDark: '#c9946a', hair: '#c9d1da', top: '#1f4e79', topDark: '#12304c', accent: '#ffcf4f', iris: '#3c6e92', hat: 'beanie', prop: 'lantern',
+    torso: `<path d="M112 268 Q160 288 208 268 L212 290 Q160 312 108 290 Z" fill="#ffcf4f" opacity=".9"/><circle cx="160" cy="300" r="8" fill="#ffcf4f" stroke="#b97900" stroke-width="3"/><circle cx="160" cy="338" r="8" fill="#ffcf4f" stroke="#b97900" stroke-width="3"/><path d="M160 280 L160 372" ${stroke('#12304c', 4)}/>`,
+    extra: `<path d="M104 176 Q108 252 160 274 Q212 252 216 176 Q196 226 160 228 Q124 226 104 176 Z" fill="#c9d1da"/><path d="M136 190 Q150 180 160 190 Q170 180 184 190 Q174 202 160 198 Q146 202 136 190 Z" fill="#e6ebf2"/>` },
+  banya: { skin: '#eab48a', skinDark: '#c58c5e', hair: '#6b4a2e', top: '#eef2f7', topDark: '#b9c4d6', accent: '#7dffb0', iris: '#3c6e92', hat: 'banya', prop: 'venik',
+    torso: `<path d="M110 258 Q160 282 210 258 L218 392 Q160 412 102 392 Z" fill="#f7fbff" opacity=".92"/><path d="M108 300 Q160 322 212 300" ${stroke('#c92a3f', 6)}/><path d="M104 356 Q160 378 216 356" ${stroke('#c92a3f', 6)}/>`,
+    extra: `<path d="M126 188 Q146 174 160 186 Q174 174 194 188 Q178 206 160 198 Q142 206 126 188 Z" fill="#6b4a2e"/><ellipse cx="116" cy="178" rx="11" ry="7" fill="#ff8c8c" opacity=".45"/><ellipse cx="204" cy="178" rx="11" ry="7" fill="#ff8c8c" opacity=".45"/>` },
+  fonar: { skin: '#f0c29a', skinDark: '#cc9c70', hair: '#2a1b2e', top: '#7a1c3a', topDark: '#4d1024', accent: '#ffb347', iris: '#5a3416', hat: 'strawhat', prop: 'paperLantern',
+    torso: `<path d="M112 268 Q160 290 208 268 L214 368 Q160 392 106 368 Z" fill="#9a2446" opacity=".92"/><path d="M112 268 Q160 290 208 268 L210 288 Q160 312 110 288 Z" fill="#ffb347" opacity=".9"/><path d="M138 320 L182 320 L160 360 Z" fill="#ffb347" opacity=".85"/>`,
+    extra: `<path d="M132 190 Q146 178 160 188 Q174 178 188 190 Q174 204 160 196 Q146 204 132 190 Z" fill="#2a1b2e"/><circle cx="102" cy="178" r="7" fill="#ffb347"/><circle cx="218" cy="178" r="7" fill="#ffb347"/>` },
 };
 
 /* ============================== ДИСПЕТЧЕР ============================== */

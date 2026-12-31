@@ -10,7 +10,8 @@ import {
 const stage = document.getElementById('stage');
 const STORAGE_KEY = 'shaurma-beat-progress-v1';
 const START_HP = 70;
-const MAIN_SONG_COUNT = SONGS.filter((s) => !s.bonus).length;
+const MAIN_SONG_COUNT = SONGS.filter((s) => !s.bonus && !s.extra).length;
+const BONUS_BLOCK_START = SONGS.findIndex((s) => s.extra);
 const FINAL_INDEX = Math.max(0, SONGS.findIndex((s) => s.id === 'mayor'));
 const MOD_LABELS = { mirror: 'Зеркало', fast: 'Ускорение +10%', noHints: 'Без подсказок' };
 const SKINS = [
@@ -109,7 +110,7 @@ function saveProgress() {
 function isUnlocked(index) {
   const song = SONGS[index];
   if (!song) return false;
-  if (song.bonus) return !!app.progress.bonusUnlocked;
+  if (song.bonus || song.extra) return !!app.progress.bonusUnlocked;
   return index < app.progress.unlocked || !!app.progress.wins[song.id];
 }
 
@@ -370,12 +371,12 @@ function songCard(song, i) {
   const won = !!app.progress.wins[song.id];
   const best = app.progress.best[`${song.id}:${app.difficulty}`];
   const status = !unlocked
-    ? (song.bonus
+    ? ((song.bonus || song.extra)
       ? `<span class="chip chip-lock">${lockSvg()} РАНГ S В ФИНАЛЕ</span>`
       : `<span class="chip chip-lock">${lockSvg()} ЗАКРЫТО</span>`)
     : won
-      ? `<span class="chip chip-win">${song.bonus ? 'БОНУС ПРОЙДЕН' : 'ПРОЙДЕНО'}${best ? ' • ' + best.rank : ''}</span>`
-      : `<span class="chip chip-new">${song.bonus ? 'БОНУС' : 'НОВАЯ'}</span>`;
+      ? `<span class="chip chip-win">${song.bonus ? 'БОНУС ПРОЙДЕН' : song.extra ? 'ПРОЙДЕНО' : 'ПРОЙДЕНО'}${best ? ' • ' + best.rank : ''}</span>`
+      : `<span class="chip chip-new">${song.bonus ? 'БОНУС' : song.extra ? 'ПОСЛЕ БИСА' : 'НОВАЯ'}</span>`;
   return `<button class="song-card ${active ? 'active' : ''} ${unlocked ? '' : 'locked'} ${won ? 'won' : ''}"
       data-action="select-song" data-index="${i}" aria-pressed="${active}"
       style="--card-accent:${song.palette.accent};--card-accent2:${song.palette.accent2};--card-bg:${song.palette.bgB};">
@@ -397,13 +398,13 @@ function renderSelect() {
   const unlocked = isUnlocked(i);
   const best = app.progress.best[`${song.id}:${app.difficulty}`];
   const bestText = best
-    ? `Лучший результат: <b>${formatScore(best.score)}</b> • ранг <b>${best.rank}</b> • ${formatPercent(best.acc, 1)}`
+    ? `Лучший результат: <b>${formatScore(best.score)}</b> • ранг <b>${best.rank}</b> • ${formatPercent(best.acc, 1)}${best.maxCombo ? ` • макс. комбо ×${best.maxCombo}` : ''}`
     : unlocked
       ? 'Рекорда пока нет — самое время его поставить.'
-      : (song.bonus ? 'Откроется за ранг S в финальной песне «Золотой лаваш».' : 'Победи в предыдущей песне, чтобы открыть эту сцену.');
+      : ((song.bonus || song.extra) ? 'Откроется за ранг S в финальной песне «Золотой лаваш».' : 'Победи в предыдущей песне, чтобы открыть эту сцену.');
   const hist = Array.isArray(app.progress.history[song.id]) ? app.progress.history[song.id].slice(0, 10) : [];
   const historyHtml = `<div class="detail-history"><div class="history-title">Последние забеги</div>${hist.length
-    ? `<ul class="history-list">${hist.map((h) => `<li><span class="h-rank rank-${esc(h.rank || 'D')}">${esc(h.rank || '—')}</span><span class="h-score">${formatScore(h.score)}</span><span class="h-meta">${esc(difficultyOf(h.diff).label)} • ${h.win ? 'победа' : 'поражение'}${h.mods && h.mods.length ? ' • ' + esc(h.mods.join(', ')) : ''}</span></li>`).join('')}</ul>`
+    ? `<ul class="history-list">${hist.map((h) => `<li><span class="h-rank rank-${esc(h.rank || 'D')}">${esc(h.rank || '—')}</span><span class="h-score">${formatScore(h.score)}</span>      <span class="h-meta">${esc(difficultyOf(h.diff).label)} • ${h.win ? 'победа' : 'поражение'}${h.maxCombo ? ` • комбо ×${h.maxCombo}` : ''}${h.mods && h.mods.length ? ' • ' + esc(h.mods.join(', ')) : ''}</span></li>`).join('')}</ul>`
     : '<div class="history-empty">Пока ни одного забега.</div>'}</div>`;
   app.screen = 'select';
   renderStage(`
@@ -422,7 +423,13 @@ function renderSelect() {
     </header>
     <div class="select-body">
       <div class="song-list" role="list" aria-label="Список песен">
-        ${SONGS.map((s, idx) => songCard(s, idx)).join('')}
+        ${SONGS.map((s, idx) => {
+          const prev = SONGS[idx - 1];
+          const blockHead = s.extra && !(prev && prev.extra)
+            ? `<div class="song-block-head" role="presentation"><span>После биса — новые приключения</span></div>`
+            : '';
+          return blockHead + songCard(s, idx);
+        }).join('')}
       </div>
       <aside class="song-detail" style="--detail-accent:${song.palette.accent};--detail-accent2:${song.palette.accent2};">
         <div class="detail-art" data-emo="idle">
@@ -448,7 +455,7 @@ function renderSelect() {
         </div>
         <div class="detail-actions">
           <button class="btn btn-primary btn-wide" data-action="start-dialogue" ${unlocked ? '' : 'disabled'}>
-            ${unlocked ? 'К диалогу →' : (song.bonus ? 'Откроется за ранг S в финале' : 'Сначала победи предыдущую песню')}
+            ${unlocked ? 'К диалогу →' : ((song.bonus || song.extra) ? 'Откроется за ранг S в финале' : 'Сначала победи предыдущую песню')}
           </button>
           <button class="btn btn-ghost btn-wide" data-action="start-battle" ${unlocked ? '' : 'disabled'}>Сразу в бой ▶</button>
         </div>
@@ -536,6 +543,9 @@ const READY_LINES = {
   tram: 'Ты готов, Тимур? Капитан Батон поднимает палочку. Трамвай отправляется точно по ритму!',
   passage: 'Ты готов, Тимур? Тётя Клаша уже у микрофона, а гирлянды мигают в такт. Пора петь!',
   cheese: 'Ты готов, Тимур? Барон Чеддер хлопает в ладоши. Сырный рейв начинается!',
+  mayak: 'Ты готов, Тимур? Смотритель Егор поднимает фонарь. Маяк зовёт — держись за волну!',
+  banya: 'Ты готов, Тимур? Банщик Степан хлопает веником. В парной становится по-настоящему жарко!',
+  fonar: 'Ты готов, Тимур? Мастер Фонарь подбрасывает фонарик. Аллея вспыхивает в ожидании бита!',
 };
 
 function renderDialogue() {
@@ -1371,14 +1381,20 @@ function finishGame(game, win, reason) {
   let newBest = false;
   let bonusUnlockedNow = false;
   const newAchievements = [];
+  // Рекорд сохраняется в localStorage после каждого забега: счёт, оценка, точность и макс. комбо.
+  const runScore = Math.round(game.score);
+  const prevWasWin = !prevBest || prevBest.win !== false;
+  if (!prevBest || (win && runScore > prevBest.score) || (!win && !prevWasWin && runScore > prevBest.score)) {
+    app.progress.best[key] = {
+      score: runScore, rank, acc: Number(accuracy.toFixed(4)), maxCombo: game.maxCombo,
+      date: Date.now(), win: !!win,
+    };
+    newBest = true;
+  }
   if (win) {
     app.progress.wins[song.id] = true;
-    if (!song.bonus) app.progress.unlocked = Math.max(app.progress.unlocked, Math.min(MAIN_SONG_COUNT, game.songIndex + 2));
+    if (!song.bonus && !song.extra) app.progress.unlocked = Math.max(app.progress.unlocked, Math.min(MAIN_SONG_COUNT, game.songIndex + 2));
     if (game.songIndex === FINAL_INDEX) app.progress.finalSeen = true;
-    if (!prevBest || Math.round(game.score) > prevBest.score) {
-      app.progress.best[key] = { score: Math.round(game.score), rank, acc: Number(accuracy.toFixed(4)) };
-      newBest = true;
-    }
     if (game.songIndex === FINAL_INDEX && rank === 'S' && !app.progress.bonusUnlocked) {
       app.progress.bonusUnlocked = true;
       bonusUnlockedNow = true;
@@ -1389,7 +1405,7 @@ function finishGame(game, win, reason) {
     if (st.miss === 0) tryAch('nomiss');
     if (rank === 'S') tryAch('rankS');
     if (game.score >= 50000) tryAch('score50k');
-    const winCount = SONGS.filter((s) => !s.bonus && app.progress.wins[s.id]).length;
+    const winCount = SONGS.filter((s) => !s.bonus && !s.extra && app.progress.wins[s.id]).length;
     if (winCount >= 10) tryAch('half');
     if (winCount >= MAIN_SONG_COUNT) tryAch('all');
     if (song.bonus) tryAch('bonus');
@@ -1398,7 +1414,7 @@ function finishGame(game, win, reason) {
   if (game.maxCombo >= 100) { const a = unlockAchievement('combo100'); if (a) newAchievements.push(a); }
 
   // История: последние 10 забегов по каждой песне.
-  const histEntry = { score: Math.round(game.score), rank, acc: Number(accuracy.toFixed(4)), diff: game.diff, win: !!win, date: Date.now(), mods: [] };
+  const histEntry = { score: Math.round(game.score), rank, acc: Number(accuracy.toFixed(4)), maxCombo: game.maxCombo, diff: game.diff, win: !!win, date: Date.now(), mods: [] };
   if (game.mods && game.mods.mirror) histEntry.mods.push('зеркало');
   if (game.mods && game.mods.fast) histEntry.mods.push('+10%');
   if (game.mods && game.mods.noHints) histEntry.mods.push('без подсказок');
@@ -1407,7 +1423,7 @@ function finishGame(game, win, reason) {
   saveProgress();
 
   const isFinal = win && game.songIndex === FINAL_INDEX;
-  const isBonus = win && !!song.bonus;
+  const isBonus = win && (!!song.bonus || !!song.extra);
   const failBar = game.failBar || Math.max(0, Math.floor(Math.max(0, game.t || 0) / (4 * game.compiled.beatMs)));
   app.result = {
     win, reason, songIndex: game.songIndex, songId: song.id, difficulty: game.diff,
@@ -1504,18 +1520,19 @@ function renderResult() {
   const win = r.win;
   const isFinal = !!r.isFinal;
   const isBonus = !!r.isBonus;
+  const isExtra = !!song.extra;
   const isLastMain = win && !isBonus && r.songIndex >= MAIN_SONG_COUNT - 1;
   const isMix = !!r.mixEnd;
   const isTrain = !!r.training;
-  const title = isMix ? (r.mixStopped ? 'МИКС ОСТАНОВЛЕН' : 'МИКС ЗАКОНЧЕН') : isTrain ? 'ТРЕНИРОВКА ЗАВЕРШЕНА' : win ? (isFinal ? 'ФИНАЛ ВЗЯТ!' : isBonus ? 'БОНУС ВЗЯТ!' : 'ПОБЕДА!') : 'СОПЕРНИК ПОБЕДИЛ';
-  const overline = isMix ? `ПРОЙДЕНО ПЕСЕН В МИКСЕ: ${r.mixSongs || 0}` : isTrain ? `ТРЕНИРОВКА • СКОРОСТЬ ${Math.round((r.speed || 1) * 100)}%` : win ? (isFinal ? 'ЗОЛОТОЙ ЛАВАШ ТВОЙ' : isBonus ? 'СЕКРЕТНЫЙ ТРЕК' : 'РАУНД ВЗЯТ') : (r.reason === 'hp' ? 'ЭНЕРГИЯ ЗАКОНЧИЛАСЬ' : 'ЗАЛ ВЫБРАЛ ЕГО');
+  const title = isMix ? (r.mixStopped ? 'МИКС ОСТАНОВЛЕН' : 'МИКС ЗАКОНЧЕН') : isTrain ? 'ТРЕНИРОВКА ЗАВЕРШЕНА' : win ? (isFinal ? 'ФИНАЛ ВЗЯТ!' : isExtra ? 'ТРЕК ВЗЯТ!' : isBonus ? 'БОНУС ВЗЯТ!' : 'ПОБЕДА!') : 'СОПЕРНИК ПОБЕДИЛ';
+  const overline = isMix ? `ПРОЙДЕНО ПЕСЕН В МИКСЕ: ${r.mixSongs || 0}` : isTrain ? `ТРЕНИРОВКА • СКОРОСТЬ ${Math.round((r.speed || 1) * 100)}%` : win ? (isFinal ? 'ЗОЛОТОЙ ЛАВАШ ТВОЙ' : isExtra ? 'БЛОК ПОСЛЕ БИСА' : isBonus ? 'СЕКРЕТНЫЙ ТРЕК' : 'РАУНД ВЗЯТ') : (r.reason === 'hp' ? 'ЭНЕРГИЯ ЗАКОНЧИЛАСЬ' : 'ЗАЛ ВЫБРАЛ ЕГО');
   const quote = isMix ? (r.mixStopped ? 'Ты решил остановить микс и сохранил силы.' : 'Энергия закончилась — микс остановлен. В следующий раз пройди дальше!') : win ? song.story.winQuote : song.story.loseQuote;
   const note = isMix
     ? `Лучший результат микса: ${app.progress.mixBest} песен подряд.`
     : isTrain
       ? 'Тренировка не меняет рекорды и прогресс. Энергия не тратится.'
       : win
-        ? (isFinal ? 'Ты прошёл весь фестиваль!' : isBonus ? 'Секретный трек пройден!' : r.unlockedNew ? 'Соперник повержен, следующая песня открыта!' : r.newBest ? 'Новый рекорд! Соперник снова повержен.' : 'Соперник повержен!')
+        ? (isFinal ? 'Ты прошёл весь фестиваль!' : isExtra ? 'Трек из блока после биса пройден!' : isBonus ? 'Секретный трек пройден!' : r.unlockedNew ? 'Соперник повержен, следующая песня открыта!' : r.newBest ? 'Новый рекорд! Соперник снова повержен.' : 'Соперник повержен!')
         : (r.reason === 'hp' ? 'Энергия закончилась — соперник дожал. Попробуй ещё раз!' : 'Зал выбрал соперника. Попробуй ещё раз!');
   const oppEmo = win ? 'lose' : 'joy';
   const heroEmo = win ? 'joy' : 'lose';
@@ -1534,25 +1551,25 @@ function renderResult() {
     ? `<div class="result-actions">
         <button class="btn btn-primary" data-action="mix-again">Ещё раз</button>
         <button class="btn btn-ghost" data-action="go-menu">В меню</button>
-        <button class="btn btn-ghost" data-action="quit-select">К песням</button>
+        <button class="btn btn-ghost" data-action="quit-select">К выбору песен</button>
       </div>`
     : isTrain
       ? `<div class="result-actions">
-        <button class="btn btn-primary" data-action="retry">Повторить</button>
+        <button class="btn btn-primary" data-action="retry">Ещё раз</button>
         <button class="btn btn-ghost" data-action="retry-section">Повторить участок</button>
-        <button class="btn btn-ghost" data-action="quit-select">К песням</button>
+        <button class="btn btn-ghost" data-action="quit-select">К выбору песен</button>
       </div>`
       : win
         ? `<div class="result-actions">
         ${(isFinal || isBonus || isLastMain) ? `<button class="btn btn-primary" data-action="go-menu">В меню</button>` : `<button class="btn btn-primary" data-action="next-song">Следующая песня →</button>`}
-        <button class="btn btn-ghost" data-action="retry">Повторить</button>
-        <button class="btn btn-ghost" data-action="quit-select">К песням</button>
+        <button class="btn btn-ghost" data-action="retry">Ещё раз</button>
+        <button class="btn btn-ghost" data-action="quit-select">К выбору песен</button>
       </div>`
         : `<div class="result-actions">
         <button class="btn btn-primary" data-action="retry">Ещё раз</button>
         ${r.failBar > 0 ? '<button class="btn btn-ghost" data-action="retry-section">Повторить участок</button>' : ''}
         <button class="btn btn-ghost" data-action="retry-dialogue">В диалог</button>
-        <button class="btn btn-ghost" data-action="quit-select">К песням</button>
+        <button class="btn btn-ghost" data-action="quit-select">К выбору песен</button>
       </div>`;
 
   renderStage(`
@@ -1585,7 +1602,7 @@ function renderResult() {
       <div class="result-note ${win ? 'good' : ''}">${r.newBest && win ? '<span class="best-chip">НОВЫЙ РЕКОРД</span> ' : ''}${note} <span class="result-notes-count">Нот сыграно: ${r.judgedCount} из ${r.totalNotes}.</span></div>
       ${actions}
     </div>
-    <div class="result-hint"><kbd>Enter</kbd> — ${isMix || isTrain ? 'ещё раз' : win ? ((isFinal || isBonus || isLastMain) ? 'в меню' : 'следующая песня') : 'ещё раз'} <span class="dot">•</span> <kbd>R</kbd> — повторить <span class="dot">•</span> <kbd>Esc</kbd> — к песням</div>
+    <div class="result-hint"><kbd>Enter</kbd> — ${isMix || isTrain ? 'ещё раз' : win ? ((isFinal || isBonus || isLastMain) ? 'в меню' : 'следующая песня') : 'ещё раз'} <span class="dot">•</span> <kbd>R</kbd> — ещё раз <span class="dot">•</span> <kbd>Esc</kbd> — к выбору песен</div>
   </section>`);
 }
 
@@ -2141,7 +2158,7 @@ window.__shaurma = {
     unlockAll() {
       app.progress.unlocked = MAIN_SONG_COUNT;
       app.progress.bonusUnlocked = true;
-      for (const s of SONGS) { if (!s.bonus) app.progress.wins[s.id] = true; }
+      for (const s of SONGS) { if (!s.bonus && !s.extra) app.progress.wins[s.id] = true; }
       saveProgress();
       return app.progress.unlocked;
     },

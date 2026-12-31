@@ -35,6 +35,9 @@ const VOICE_TONES = {
   baton: { f1: 460, f2: 950, q1: 3.5, q2: 4.5, lows: 0.5, glide: 0.05, sub: 0.22, wet: 0.12 },
   klasha: { f1: 760, f2: 1700, q1: 5, q2: 6, lows: 0.4, glide: 0.07, sub: 0.12, wet: 0.18 },
   cheddar: { f1: 380, f2: 820, q1: 5, q2: 6, lows: 0.56, glide: 0.04, sub: 0.26, wet: 0.1 },
+  mayak: { f1: 430, f2: 900, q1: 4, q2: 5, lows: 0.52, glide: 0.05, sub: 0.24, wet: 0.16 },
+  banya: { f1: 560, f2: 1180, q1: 6, q2: 7, lows: 0.44, glide: 0.03, sub: 0.22, wet: 0.08 },
+  fonar: { f1: 840, f2: 1900, q1: 4.5, q2: 5.5, lows: 0.36, glide: 0.08, sub: 0.1, wet: 0.2 },
 };
 
 export class AudioEngine {
